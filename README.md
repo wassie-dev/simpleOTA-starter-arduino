@@ -52,22 +52,16 @@ It looks like `123e4567-e89b-12d3-a456-426614174000`. Copy yours, because you wi
 
 ### Device token
 
-The sketch authenticates with a device token, which the [device tokens](https://wiki.simpleota.com/guides/device-tokens/) guide describes. Each token belongs to one device id, and its raw value is shown once.
+The sketch authenticates with a device token, which the [device tokens](https://wiki.simpleota.com/guides/device-tokens/) guide describes. Each token belongs to one device, and its raw value is shown once.
 
-This sketch does not pass its own device id, so SimpleOTAClient 1.2.0 sends the board's Wi-Fi station MAC instead, in lowercase with colons like `aa:bb:cc:dd:ee:ff`, and the device id you enter has to be that same string. With [esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32/esptool/basic-commands.html#read-mac-read-mac) installed, read it before the first flash:
-
-```bash
-esptool --port /dev/ttyUSB0 read-mac
-```
-
-Use the serial port the board shows up on, and type the MAC in lowercase with colons. If the command is missing, install it with `pip install esptool` and run it again.
+You do not enter a device id, because the board reports it on its first check-in. This sketch does not set its own, so SimpleOTAClient 1.2.0 sends the board's Wi-Fi station MAC, in lowercase with colons like `aa:bb:cc:dd:ee:ff`.
 
 Create the device and copy the token:
 
 1. Open the project.
-2. In the **Devices** card, click **Add device**.
-3. Enter that MAC as the device id and leave the dashboard hardware fields blank. This sketch reports its framework and chip family when it checks in and leaves board and partition out, which is fine for OTA matching because the CI manifest leaves them out too.
-4. Submit the form and copy the raw token from the yellow alert box right away, because SimpleOTA stores only a hash and the page will not show it again.
+2. While the project is waiting for its first device, click **Create device and token** in the **Connect a board** step of the **Current firmware** panel. Once the project has a device, click **Add device** in the project page header instead.
+3. Enter a name for the board and pick **Arduino** as its framework. You do not enter hardware metadata either. This sketch reports its framework and chip family when it checks in and leaves board and partition out, which is fine for OTA matching because the CI manifest leaves them out too.
+4. Click **Create device and token** and copy the raw token from the connect page right away, because SimpleOTA stores only a hash and the page will not show it again.
 
 Device tokens start with `soto_dev_`. Paste this value into `secrets.h` now and into the `SIMPLEOTA_DEVICE_TOKEN` secret later, and make sure both copies are the same token, because a tagged build rewrites `secrets.h` from the GitHub secrets.
 
@@ -94,13 +88,12 @@ Project tokens start with `soto_proj_`. This value is the `SIMPLEOTA_API_TOKEN` 
 | `esp32s3` | ESP32S3 Dev Module | Enabled |
 | `esp32c3` | ESP32C3 Dev Module | Enabled |
 | `esp32c6` | ESP32C6 Dev Module | Enabled |
-| `esp32h2` | ESP32H2 Dev Module | Enabled |
 
 The boards are under **Tools > Board > ESP32 Arduino**. Pick the Dev Module row that matches the chip you will put in `SIMPLEOTA_CHIP`, because the build script compiles `esp32:esp32:<chip>`, which is that Dev Module, and a different board entry, even for the same chip, can compile a different binary than GitHub will ship.
 
 Every chip in the table uses the same partition scheme: **Tools > Partition Scheme > Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS)**. If **Tools > Flash Size** is available, set it to **4MB (32Mb)**.
 
-Open the serial monitor at 115200 baud, which is the speed of `Serial.begin` in the sketch. On the S2, S3, C3, C6, and H2, set **Tools > USB CDC On Boot** to **Enabled**, which matches the `CDCOnBoot=cdc` the build script passes for those chips, so serial output from the sketch uses the native USB port. If the board has two USB sockets, open the serial monitor on the native USB one. The original ESP32 Dev Module has no USB CDC On Boot menu, so there is nothing to set there.
+Open the serial monitor at 115200 baud, which is the speed of `Serial.begin` in the sketch. On the S2, S3, C3, and C6, set **Tools > USB CDC On Boot** to **Enabled**, which matches the `CDCOnBoot=cdc` the build script passes for those chips, so serial output from the sketch uses the native USB port. If the board has two USB sockets, open the serial monitor on the native USB one. The original ESP32 Dev Module has no USB CDC On Boot menu, so there is nothing to set there.
 
 The library reports the chip family of the board you compile for, and GitHub sends that same family when it uploads, so if the IDE board and `SIMPLEOTA_CHIP` disagree, the device will not be offered the CI build.
 
@@ -120,7 +113,7 @@ cp simpleOTA-starter-arduino/secrets.example.h simpleOTA-starter-arduino/secrets
 | --- | --- |
 | `WIFI_SSID` | The Wi-Fi network name. The example value is `your-ssid`. |
 | `WIFI_PASS` | The Wi-Fi password. The example value is `your-password`. |
-| `SOTA_TOKEN` | The device token from the yellow alert box (`soto_dev_...`). The example value is `your-device-token`. |
+| `SOTA_TOKEN` | The device token from the connect page (`soto_dev_...`). The example value is `your-device-token`. |
 
 `.gitignore` lists `secrets.h` and `build/`, so git does not commit either. Leave the example header as it is and edit only `secrets.h`.
 
@@ -154,7 +147,7 @@ From the repository root, with `secrets.h` already filled in:
 
 ```bash
 # Omit this line to build the default, esp32.
-# Use esp32s2, esp32s3, esp32c3, esp32c6, or esp32h2 to match your board.
+# Use esp32s2, esp32s3, esp32c3, or esp32c6 to match your board.
 export SIMPLEOTA_CHIP=esp32
 
 ./scripts/build.sh
@@ -211,10 +204,10 @@ Add the values on the repository, not in an environment, under **Settings**, the
 | --- | --- | --- | --- | --- | --- |
 | `SIMPLEOTA_WIFI_SSID` | Secret | Required on a version tag. The tag build fails if it is missing, still a placeholder, or contains a newline. | Written into `secrets.h` as `WIFI_SSID`. | Your Wi-Fi network name. | `lab-wifi` |
 | `SIMPLEOTA_WIFI_PASSWORD` | Secret | Required on a version tag. The tag build fails if it is missing, still a placeholder, or contains a newline. | Written into `secrets.h` as `WIFI_PASS`. | Your Wi-Fi password. | `correct-horse` |
-| `SIMPLEOTA_DEVICE_TOKEN` | Secret | Required on a version tag. The tag build fails if it is missing, still a placeholder, or contains a newline. | Written into `secrets.h` as `SOTA_TOKEN`. | The device token from **Add device**. | `soto_dev_...` |
+| `SIMPLEOTA_DEVICE_TOKEN` | Secret | Required on a version tag. The tag build fails if it is missing, still a placeholder, or contains a newline. | Written into `secrets.h` as `SOTA_TOKEN`. | The device token from the connect page. | `soto_dev_...` |
 | `SIMPLEOTA_API_TOKEN` | Secret | Required only if this tag should upload. If it is empty the build stays green and the upload is skipped. | Authorizes the release action to upload the binary and start the rollout. | **Project API tokens**, **Issue token**, with the `api` scope. | `soto_proj_...` |
 | `SIMPLEOTA_PROJECT_ID` | Variable | Required only if this tag should upload. If it is empty while the API token is set, the build stays green and the upload is skipped. | Tells the release action which project to upload to. | **Project ID** under the project name. | `123e4567-e89b-12d3-a456-426614174000` |
-| `SIMPLEOTA_CHIP` | Variable | Optional. Empty means `esp32`. An unsupported value fails the build. | Selects the chip for the CI compile, and the chip family sent with the upload. | One of `esp32`, `esp32s2`, `esp32s3`, `esp32c3`, `esp32c6`, `esp32h2`. | `esp32s3` |
+| `SIMPLEOTA_CHIP` | Variable | Optional. Empty means `esp32`. An unsupported value fails the build. | Selects the chip for the CI compile, and the chip family sent with the upload. | One of `esp32`, `esp32s2`, `esp32s3`, `esp32c3`, `esp32c6`. | `esp32s3` |
 
 Troubleshooting quotes the message for each failed check or skipped upload and explains how to start that tag again.
 
@@ -332,7 +325,7 @@ git push origin v1.0.1
 
 If you tagged too high by mistake, delete that tag locally and on the remote, then push a tag that matches the version already in the sketch.
 
-**`Unsupported SIMPLEOTA_CHIP 'esp32s4'. Supported chips: esp32, esp32s2, esp32s3, esp32c3, esp32c6, esp32h2.`** Set `SIMPLEOTA_CHIP` to one of the values in the table above. An empty variable means `esp32`.
+**`Unsupported SIMPLEOTA_CHIP 'esp32s4'. Supported chips: esp32, esp32s2, esp32s3, esp32c3, esp32c6.`** Set `SIMPLEOTA_CHIP` to one of the values in the table above. An empty variable means `esp32`.
 
 **The Build job is green, and the summary says the upload was skipped.** The summary is one of these two, matching the table rows for `SIMPLEOTA_API_TOKEN` and `SIMPLEOTA_PROJECT_ID`:
 
@@ -347,7 +340,7 @@ A successful tag run shows the job summary heading `SimpleOTA release`, with a t
 
 **`[app] SimpleOTA did not start; see the log above`** `simpleota_init()` did not return `ESP_OK`. The log line above it names the cause, such as a token that is missing or contains a control character.
 
-**`server rejected the token (HTTP 401)`** The library logs this on the `simpleota` tag, and the same warning is printed for HTTP 403 with that status in the line. The board did check in, and SimpleOTA refused `SOTA_TOKEN`. This firmware uses the device token (`soto_dev_`) and never a `soto_proj_` API token, so check that `secrets.h` holds the `soto_dev_...` token for this board's MAC and that a later tag was built with the same `SIMPLEOTA_DEVICE_TOKEN`.
+**`server rejected the token (HTTP 401)`** The library logs this on the `simpleota` tag, and the same warning is printed for HTTP 403 with that status in the line. The board did check in, and SimpleOTA refused `SOTA_TOKEN`. This firmware uses the device token (`soto_dev_`) and never a `soto_proj_` API token, so check that `secrets.h` holds the `soto_dev_...` token you created for this board and that a later tag was built with the same `SIMPLEOTA_DEVICE_TOKEN`.
 
 **The serial monitor stays blank.** Set the baud rate, USB CDC On Boot, and the USB port as described in Choose the chip, then press reset after you open the monitor.
 
