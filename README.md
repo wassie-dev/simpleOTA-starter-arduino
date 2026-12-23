@@ -59,7 +59,7 @@ You do not enter a device id, because the board reports it on its first check-in
 Create the device and copy the token:
 
 1. Open the project.
-2. In the **Devices** card, click **Create device and token** while the project has no devices, or **Add device** once it has one.
+2. While the project is waiting for its first device, click **Create device and token** in the **Connect a board** step of the **Current firmware** panel. Once the project has a device, click **Add device** in the project page header instead.
 3. Enter a name for the board and pick **Arduino** as its framework. You do not enter hardware metadata either. This sketch reports its framework and chip family when it checks in and leaves board and partition out, which is fine for OTA matching because the CI manifest leaves them out too.
 4. Click **Create device and token** and copy the raw token from the connect page right away, because SimpleOTA stores only a hash and the page will not show it again.
 
@@ -325,7 +325,7 @@ git push origin v1.0.1
 
 If you tagged too high by mistake, delete that tag locally and on the remote, then push a tag that matches the version already in the sketch.
 
-**`Unsupported SIMPLEOTA_CHIP 'esp32s4'.`** Set `SIMPLEOTA_CHIP` to one of the values in the table above. An empty variable means `esp32`.
+**`Unsupported SIMPLEOTA_CHIP 'esp32s4'. Supported chips: esp32, esp32s2, esp32s3, esp32c3, esp32c6.`** Set `SIMPLEOTA_CHIP` to one of the values in the table above. An empty variable means `esp32`.
 
 **The Build job is green, and the summary says the upload was skipped.** The summary is one of these two, matching the table rows for `SIMPLEOTA_API_TOKEN` and `SIMPLEOTA_PROJECT_ID`:
 

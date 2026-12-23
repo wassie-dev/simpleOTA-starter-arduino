@@ -6,8 +6,8 @@
 
 #if !(defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S2) || \
       defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32C3) || \
-      defined(CONFIG_IDF_TARGET_ESP32C6) || defined(CONFIG_IDF_TARGET_ESP32H2))
-#error "This chip is not supported. This starter supports esp32, esp32s2, esp32s3, esp32c3, esp32c6, and esp32h2."
+      defined(CONFIG_IDF_TARGET_ESP32C6))
+#error "This chip is not supported. This starter supports esp32, esp32s2, esp32s3, esp32c3, and esp32c6."
 #endif
 
 static void connectWiFi() {

@@ -16,11 +16,11 @@ fqbn_for() {
     esp32)
       printf '%s' "${board}"
       ;;
-    esp32s2|esp32s3|esp32c3|esp32c6|esp32h2)
+    esp32s2|esp32s3|esp32c3|esp32c6)
       printf '%s' "${board},CDCOnBoot=cdc"
       ;;
     *)
-      echo "Unsupported SIMPLEOTA_CHIP '${chip}'. Supported chips: esp32, esp32s2, esp32s3, esp32c3, esp32c6, esp32h2." >&2
+      echo "Unsupported SIMPLEOTA_CHIP '${chip}'. Supported chips: esp32, esp32s2, esp32s3, esp32c3, esp32c6." >&2
       return 1
       ;;
   esac
