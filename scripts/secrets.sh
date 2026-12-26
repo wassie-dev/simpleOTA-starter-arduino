@@ -28,12 +28,21 @@ reject_placeholders() {
   done < <(sed -n 's/.*= "\(.*\)";/\1/p' "${file}")
 }
 
+require_registration_token() {
+  local file=$1
+  if ! grep -Eq '^static const char ?\* ?SOTA_TOKEN = "soto_reg_' "${file}"; then
+    echo "SOTA_TOKEN is not a registration token (soto_reg_...)." >&2
+    exit 1
+  fi
+}
+
 check_secrets() {
   if [[ ! -f "${DEST}" ]]; then
     echo "Release build is missing secrets.h." >&2
     exit 1
   fi
   reject_placeholders "${DEST}"
+  require_registration_token "${DEST}"
 }
 
 c_escape() {
@@ -65,7 +74,7 @@ write_secrets() {
   local tmp
   require_secret SIMPLEOTA_WIFI_SSID || missing=1
   require_secret SIMPLEOTA_WIFI_PASSWORD || missing=1
-  require_secret SIMPLEOTA_DEVICE_TOKEN || missing=1
+  require_secret SIMPLEOTA_REGISTRATION_TOKEN || missing=1
   if [[ "${missing}" -ne 0 ]]; then
     exit 1
   fi
@@ -76,9 +85,10 @@ write_secrets() {
     printf '%s\n' '#pragma once' ''
     printf 'static const char* WIFI_SSID = "%s";\n' "$(c_escape "${SIMPLEOTA_WIFI_SSID}")"
     printf 'static const char* WIFI_PASS = "%s";\n' "$(c_escape "${SIMPLEOTA_WIFI_PASSWORD}")"
-    printf 'static const char* SOTA_TOKEN = "%s";\n' "$(c_escape "${SIMPLEOTA_DEVICE_TOKEN}")"
+    printf 'static const char* SOTA_TOKEN = "%s";\n' "$(c_escape "${SIMPLEOTA_REGISTRATION_TOKEN}")"
   } > "${tmp}"
   reject_placeholders "${tmp}"
+  require_registration_token "${tmp}"
   mv "${tmp}" "${DEST}"
   trap - EXIT
 }

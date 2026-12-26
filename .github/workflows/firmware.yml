@@ -48,7 +48,7 @@ jobs:
         env:
           SIMPLEOTA_WIFI_SSID: ${{ secrets.SIMPLEOTA_WIFI_SSID }}
           SIMPLEOTA_WIFI_PASSWORD: ${{ secrets.SIMPLEOTA_WIFI_PASSWORD }}
-          SIMPLEOTA_DEVICE_TOKEN: ${{ secrets.SIMPLEOTA_DEVICE_TOKEN }}
+          SIMPLEOTA_REGISTRATION_TOKEN: ${{ secrets.SIMPLEOTA_REGISTRATION_TOKEN }}
         run: ./scripts/secrets.sh write
 
       - name: Compile
